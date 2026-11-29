@@ -1,4 +1,6 @@
-<!DOCTYPE html>
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -14,7 +16,7 @@
       color: #172033; background: #eef2f7;
     }
     .app {
-      width: min(620px, 100%); background: white; border-radius: 24px;
+      width: min(650px, 100%); background: white; border-radius: 24px;
       padding: clamp(18px, 4vw, 32px); box-shadow: 0 18px 55px #14213b18;
     }
     header { text-align: center; margin-bottom: 22px; }
@@ -24,20 +26,38 @@
     .execution { background: #edf5ff; }
     .presentation { background: #eaf8f2; margin-top: 14px; }
     h2 { margin: 0; font-size: 17px; letter-spacing: .08em; }
-    .score { font-size: clamp(48px, 10vw, 64px); font-weight: 800; line-height: 1.2; margin: 7px 0 14px; font-variant-numeric: tabular-nums; }
+    .score { font-size: clamp(48px, 10vw, 64px); font-weight: 800; line-height: 1.2; margin: 7px 0 13px; font-variant-numeric: tabular-nums; }
     .execution .score { color: #2673ca; }
     .presentation .score { color: #16845d; }
-    .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 420px; margin: 0 auto; }
-    button { border: 0; border-radius: 12px; padding: 15px 10px; font: inherit; font-weight: 750; cursor: pointer; transition: transform .08s, filter .15s; touch-action: manipulation; }
+    .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 440px; margin: 0 auto; }
+    button { border: 0; border-radius: 11px; font: inherit; font-weight: 750; cursor: pointer; transition: transform .08s, filter .15s; touch-action: manipulation; }
     button:active { transform: scale(.97); }
     button:hover { filter: brightness(.96); }
-    .deduct { color: #a32b35; background: #ffe4e6; font-size: 19px; }
-    .total { margin-top: 14px; padding: 20px; border-radius: 18px; background: #111c30; color: white; text-align: center; }
+    .deduct { color: #a32b35; background: #ffe1e4; padding: 15px 10px; font-size: 19px; min-height: 52px; }
+    .add-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 11px; }
+    .add-label { color: #788497; font-size: 11px; font-weight: 700; letter-spacing: .08em; margin-right: 2px; }
+    .add { color: #16734f; background: #d9f3e7; padding: 7px 12px; font-size: 13px; min-width: 62px; }
+    .total { margin-top: 14px; padding: 19px; border-radius: 18px; background: #111c30; color: white; text-align: center; }
     .total-label { color: #c3ccda; font-size: 13px; font-weight: 700; letter-spacing: .14em; }
     .total-score { font-size: clamp(46px, 9vw, 60px); font-weight: 850; line-height: 1.25; font-variant-numeric: tabular-nums; }
-    .actions { display: flex; justify-content: center; margin-top: 16px; }
-    .reset { background: #e8edf4; color: #25334a; padding: 12px 22px; }
-    .note { text-align: center; color: #8490a1; font-size: 12px; margin: 13px 0 0; }
+    .previous { margin-top: 14px; padding: 17px; border: 1px solid #dce3ed; border-radius: 18px; background: #f8fafc; }
+    .previous h2 { font-size: 13px; color: #566277; letter-spacing: .12em; margin-bottom: 12px; }
+    .previous-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .previous-item { background: white; border: 1px solid #e6ebf2; border-radius: 12px; padding: 10px 5px; }
+    .previous-item span { display: block; color: #7b8798; font-size: 10px; font-weight: 700; letter-spacing: .06em; }
+    .previous-item strong { display: block; color: #27354b; font-size: 23px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .previous-empty { color: #8490a1; font-size: 13px; text-align: center; margin: 0; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 16px; }
+    .save { background: #1768b4; color: white; padding: 12px 17px; }
+    .reset { background: #e8edf4; color: #25334a; padding: 12px 17px; }
+    .note { text-align: center; color: #8490a1; font-size: 11px; margin: 13px 0 0; line-height: 1.45; }
+    @media (max-width: 420px) {
+      body { padding: 10px; }
+      .panel { padding: 16px 12px; }
+      .previous-grid { gap: 5px; }
+      .previous-item strong { font-size: 20px; }
+      .add-label { font-size: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -45,14 +65,20 @@
     <header>
       <h1>TAEKWONDO</h1>
       <p>EVALUACIÓN DE POOMSAE</p>
+      <p>Jesus Chaves</p>
     </header>
 
     <section class="panel execution" aria-label="Ejecución">
       <h2>EJECUCIÓN</h2>
       <div class="score" id="execution">4.0</div>
       <div class="buttons">
-        <button class="deduct" type="button" onclick="deduct('execution', 1)">− 0.1</button>
-        <button class="deduct" type="button" onclick="deduct('execution', 3)">− 0.3</button>
+        <button class="deduct" type="button" onclick="changeScore('execution', -1)">− 0.1</button>
+        <button class="deduct" type="button" onclick="changeScore('execution', -3)">− 0.3</button>
+      </div>
+      <div class="add-row">
+        <span class="add-label">CORREGIR</span>
+        <button class="add" type="button" onclick="changeScore('execution', 1)">+ 0.1</button>
+        <button class="add" type="button" onclick="changeScore('execution', 3)">+ 0.3</button>
       </div>
     </section>
 
@@ -60,42 +86,88 @@
       <h2>PRESENTACIÓN</h2>
       <div class="score" id="presentation">6.0</div>
       <div class="buttons">
-        <button class="deduct" type="button" onclick="deduct('presentation', 1)">− 0.1</button>
-        <button class="deduct" type="button" onclick="deduct('presentation', 3)">− 0.3</button>
+        <button class="deduct" type="button" onclick="changeScore('presentation', -1)">− 0.1</button>
+        <button class="deduct" type="button" onclick="changeScore('presentation', -3)">− 0.3</button>
+      </div>
+      <div class="add-row">
+        <span class="add-label">CORREGIR</span>
+        <button class="add" type="button" onclick="changeScore('presentation', 1)">+ 0.1</button>
+        <button class="add" type="button" onclick="changeScore('presentation', 3)">+ 0.3</button>
       </div>
     </section>
 
     <section class="total" aria-live="polite">
-      <div class="total-label">PUNTUACIÓN TOTAL</div>
+      <div class="total-label">PUNTUACIÓN ACTUAL</div>
       <div class="total-score" id="total">10.0</div>
     </section>
 
+    <section class="previous" aria-label="Puntuación anterior">
+      <h2>COMPARACIÓN · PASADA ANTERIOR</h2>
+      <div id="previousContent">
+        <p class="previous-empty">Todavía no hay una pasada guardada.</p>
+      </div>
+    </section>
+
     <div class="actions">
-      <button class="reset" type="button" onclick="resetScores()">↻ Reiniciar puntuación</button>
+      <button class="save" type="button" onclick="savePass()">Guardar pasada y comenzar otra</button>
+      <button class="reset" type="button" onclick="resetCurrent()">Reiniciar puntuación actual</button>
     </div>
-    <p class="note">Los puntajes se actualizan automáticamente.</p>
+    <p class="note">Los botones grandes descuentan puntos. Los botones pequeños permiten hacer correcciones sumando puntos.</p>
   </main>
 
   <script>
     const initial = { execution: 40, presentation: 60 };
     const scores = { ...initial };
+    let previous = null;
+
+    function formatScore(value) {
+      return (value / 10).toFixed(1);
+    }
 
     function render() {
-      document.getElementById('execution').textContent = (scores.execution / 10).toFixed(1);
-      document.getElementById('presentation').textContent = (scores.presentation / 10).toFixed(1);
+      document.getElementById('execution').textContent = formatScore(scores.execution);
+      document.getElementById('presentation').textContent = formatScore(scores.presentation);
       document.getElementById('total').textContent =
-        ((scores.execution + scores.presentation) / 10).toFixed(1);
+        formatScore(scores.execution + scores.presentation);
+
+      const previousContent = document.getElementById('previousContent');
+      if (!previous) {
+        previousContent.innerHTML = '<p class="previous-empty">Todavía no hay una pasada guardada.</p>';
+      } else {
+        previousContent.innerHTML = `
+          <div class="previous-grid">
+            <div class="previous-item"><span>EJECUCIÓN</span><strong>${formatScore(previous.execution)}</strong></div>
+            <div class="previous-item"><span>PRESENTACIÓN</span><strong>${formatScore(previous.presentation)}</strong></div>
+            <div class="previous-item"><span>TOTAL</span><strong>${formatScore(previous.execution + previous.presentation)}</strong></div>
+          </div>`;
+      }
     }
-    function deduct(section, amount) {
-      scores[section] = Math.max(0, scores[section] - amount);
+
+    function changeScore(section, amount) {
+      // Se evita bajar de cero. La suma de corrección no supera el valor inicial de cada sección.
+      scores[section] = Math.max(0, Math.min(initial[section], scores[section] + amount));
       render();
     }
-    function resetScores() {
+
+    function savePass() {
+      previous = { execution: scores.execution, presentation: scores.presentation };
       scores.execution = initial.execution;
       scores.presentation = initial.presentation;
       render();
     }
+
+    function resetCurrent() {
+      scores.execution = initial.execution;
+      scores.presentation = initial.presentation;
+      render();
+    }
+
     render();
   </script>
 </body>
 </html>
+'''
+path = Path("/mnt/data/taekwondo_poomsae_v2.html")
+path.write_text(html, encoding="utf-8")
+print(path)
+
