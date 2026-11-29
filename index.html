@@ -1,6 +1,4 @@
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -102,7 +100,7 @@ html = r'''<!DOCTYPE html>
     </section>
 
     <section class="previous" aria-label="Puntuación anterior">
-      <h2>COMPARACIÓN · PASADA ANTERIOR</h2>
+      <h2>RESULTADO ANTERIOR</h2>
       <div id="previousContent">
         <p class="previous-empty">Todavía no hay una pasada guardada.</p>
       </div>
@@ -112,8 +110,7 @@ html = r'''<!DOCTYPE html>
       <button class="save" type="button" onclick="savePass()">Guardar pasada y comenzar otra</button>
       <button class="reset" type="button" onclick="resetCurrent()">Reiniciar puntuación actual</button>
     </div>
-    <p class="note">Los botones grandes descuentan puntos. Los botones pequeños permiten hacer correcciones sumando puntos.</p>
-  </main>
+    </main>
 
   <script>
     const initial = { execution: 40, presentation: 60 };
@@ -167,7 +164,5 @@ html = r'''<!DOCTYPE html>
 </body>
 </html>
 '''
-path = Path("/mnt/data/taekwondo_poomsae_v2.html")
-path.write_text(html, encoding="utf-8")
-print(path)
+
 
